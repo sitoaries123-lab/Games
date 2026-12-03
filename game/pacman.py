@@ -1,12 +1,5 @@
 """
-pacman.py - the EAST path of the town: the Ghost Maze (a Pac-Man style game).
-
-How it works
-  * The maze is a grid of text (see MAZE below).
-  * Every tile is one of YOUR images, shrunk to TILE x TILE pixels.
-  * Each frame is built as ONE Pillow image, then printed in the terminal
-    with helpers.image_to_ansi().  No Tkinter, no pygame.
-
+east path of town (ghost maze)
 pacman.play() returns:  "win"  "lose"  or  "quit"
 """
 
@@ -20,7 +13,7 @@ import helpers
 
 # ==========================================
 # IMAGES THIS MINIGAME NEEDS  (inside assets/pacman/)
-# name -> (description, suggested size)
+# name -> (description, size)
 # ==========================================
 
 WALL_IMG = "pacman/wall.png"
