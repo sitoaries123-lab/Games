@@ -1,12 +1,11 @@
 """
-helpers.py - shared tools used by the whole game.
+  shared tools used by the whole gamw
 
-  * show_image()      prints a picture inside the terminal (Pillow only)
+  * show_image()      prints a picture inside the terminal
   * image_to_ansi()   turns any Pillow image into terminal lines
-  * Keyboard          reads single key presses (no ENTER needed)
+  * Keyboard          reads single key presses
   * clear / slow_print / wait_for_key ...
 
-No Tkinter, no pygame - just Pillow and the standard library.
 """
 import atexit
 import os
