@@ -132,7 +132,7 @@ PET_LOVE_FRAMES = [
 ]
 
 
-def create_pet_gif(frame_list, filename="pet_mood.gif", title="TAMAGOTCHI", color=(120, 255, 160), accent=None):
+def create_pet_gif(frame_list, filename="yeti_mood.gif", title="TAMAGOTCHI", color=(120, 255, 160), accent=None):
     """Generates an animated .gif file from any list of ASCII frames."""
     frames = []
     bg_color = (24, 24, 36)
@@ -178,16 +178,11 @@ def create_pet_gif(frame_list, filename="pet_mood.gif", title="TAMAGOTCHI", colo
 # =====================================================================
 #  BACKGROUND IMAGE  ->  terminal cells
 # =====================================================================
-BG_FILE = "Empty Tamagotchi Dungeon Room.png"
+BG_FILE = "Gemini_Generated_Image_9jgxur9jgxur9jgx.jfif"
 REF_W, REF_H = 1536, 1024
 
 # Remove the reference HUD and redraw it from live game state.
-BAKED_UI = [
-    (100, 15, 1225, 122),     # title and hearts
-    (1230, 15, 1520, 145),    # timer
-    (490, 128, 1360, 208),    # hunger and mood meters
-    (55, 830, 1485, 995),     # action buttons
-]
+BAKED_UI = []  # The Yeti reference has no baked-in HUD.
 
 
 def find_background():
@@ -244,16 +239,16 @@ def fallback_background(W, H):
 # =====================================================================
 #  COLOURS / ANSI
 # =====================================================================
-CYAN = (90, 240, 255)
-GREEN = (120, 255, 140)
-TEAL = (67, 235, 221)
-YELLOW = (255, 220, 100)
+CYAN = (125, 225, 255)
+GREEN = (120, 245, 220)
+TEAL = (75, 200, 245)
+YELLOW = (255, 220, 135)
 RED = (255, 100, 100)
 MAGENTA = (255, 105, 180)
 WHITE = (240, 240, 255)
 GREY = (150, 150, 180)
-PANEL_BG = (6, 6, 20)
-SILHOUETTE = (5, 5, 18)
+PANEL_BG = (8, 28, 58)
+SILHOUETTE = (8, 28, 58)
 
 TRUECOLOR = (
     os.environ.get("TAMA_COLOR") != "256"
@@ -984,7 +979,8 @@ def handle_key(g, key, now):
             g.action = "sleep"
             g.status = "Your yeti curled up for a nap."
         else:
-            g.action = "idle"
+            g.action = "happy"
+            g.action_end = 0.0
             g.status = "Your yeti woke up."
     elif key == "x":
         g.settings_open = not g.settings_open
