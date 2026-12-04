@@ -1,14 +1,14 @@
 @echo off
-cd /d "%~dp0"
 
 :menu
+cd /d "%~dp0"
 cls
 echo ================================
-echo    Select a Python Script
+echo    Select a Tamagotchi Game
 echo ================================
-echo 1. Run Script One (dragon.py)
-echo 2. Run Script Two (yeti.py)
-echo 3. Run Script Three (whale.py)
+echo 1. Dragon (dragon.py)
+echo 2. Yeti (yeti.py)
+echo 3. Whale (whale.py)
 echo 4. Exit
 echo.
 
@@ -23,18 +23,23 @@ echo Invalid choice. Please try again.
 pause
 goto menu
 
-:run_script1
+:run_dragon
+cd /d "%~dp0dragon"
 python dragon.py
-goto end
-
-:run_script2
-python yeti.py
-goto end
-
-:run_script3
-python whale.py
-goto end
-
-:end
 echo.
 pause
+goto menu
+
+:run_yeti
+cd /d "%~dp0yeti"
+python yeti.py
+echo.
+pause
+goto menu
+
+:run_whale
+cd /d "%~dp0whale"
+python whale.py
+echo.
+pause
+goto menu
