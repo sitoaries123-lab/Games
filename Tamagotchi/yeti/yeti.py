@@ -9,7 +9,8 @@ Keep tamagotchi_bg.png in the same folder as this script.
 Best in a modern terminal (Windows Terminal, iTerm2, GNOME Terminal, VS Code...).
 Set TAMA_COLOR=256 if your terminal doesn't support truecolor.
 
-Controls: [F] Feed   [P] Pet & Love   [G] Save Mood GIF   [Q] Quit
+Controls: [F] Feed   [P] Pet & Love   [X] Settings   [G] Save Mood GIF (in Settings)   [Q] Quit
+Extras:   python yeti_1.py --preview  ->  writes yeti_preview.png with every pose
 """
 import os
 import sys
@@ -899,14 +900,7 @@ def compose(scr, g, now):
             "·" * (meter_len - round(mood_value * meter_len / 100)) + "]",
             GREEN if mood_value >= 60 else YELLOW if mood_value >= 30 else RED)
 
-    if g.sleeping:
-        action = "sleep"
-    elif now < g.action_end:
-        action = "love" if g.action == "pet" else g.action
-    elif g.hunger >= 75:
-        action = "sad"
-    else:
-        action = "happy"
+    action = current_pose(g, now)
     if g.yeti_frames:
         draw_baby_yeti(cv, g.yeti_frames, action, now)
 
@@ -931,6 +925,46 @@ def compose(scr, g, now):
                     [("X Close  Q Quit", WHITE)]]
         cv.panel(W - 29, 9, 27, 8, settings, border=TEAL)
     return cv
+
+
+POSE_LABELS = {  # pose -> (GIF title, title colour)
+    "happy": ("HAPPY YETI", (120, 255, 160)),
+    "love": ("LOVED YETI <3", (255, 105, 180)),
+    "feed": ("YUM! EATING", (255, 220, 100)),
+    "play": ("PLAYTIME!", (125, 225, 255)),
+    "sleep": ("SLEEPING... Zzz", (125, 225, 255)),
+    "sad": ("FEED ME PLEASE!", (255, 100, 100)),
+}
+
+
+def current_pose(g, now):
+    """The pose the yeti is in right now (used for drawing and for saving GIFs)."""
+    if g.sleeping:
+        return "sleep"
+    if now < g.action_end:
+        return "love" if g.action == "pet" else g.action
+    if g.hunger >= 75:
+        return "sad"
+    return "happy"
+
+
+def make_preview(yeti_frames, filename="yeti_preview.png"):
+    """Contact sheet with the first frame of every pose."""
+    scale, cols = 5, 3
+    kinds = list(yeti_frames)
+    rows = -(-len(kinds) // cols)
+    cw, ch = 32 * scale + 20, 30 * scale + 36
+    img = Image.new("RGBA", (cw * cols, ch * rows), (24, 24, 36, 255))
+    d = ImageDraw.Draw(img)
+    font = ImageFont.load_default()
+    for n, kind in enumerate(kinds):
+        x, y = (n % cols) * cw, (n // cols) * ch
+        spr = yeti_frames[kind][0].resize(
+            (32 * scale, 30 * scale), Image.NEAREST)
+        img.alpha_composite(spr, (x + 10, y + 26))
+        d.text((x + 12, y + 8), kind.upper(), fill=(125, 225, 255), font=font)
+    img.convert("RGB").save(filename)
+    return filename
 
 
 def save_gif(g, kind, art, name, title, color, accent=None):
@@ -967,12 +1001,7 @@ def handle_key(g, key, now):
         else:
             g.pet_anim_end = now + 2.5
             g.action, g.action_end = "pet", now + 2.5
-            try:
-                save_gif(g, "love", PET_LOVE_FRAMES, "yeti_love.gif", "TAMAGOTCHI LOVE!",
-                         (120, 255, 160), "hearts")
-                g.status = "Purr! Saved animated 'yeti_love.gif'!"
-            except Exception:
-                g.status = "Purr! (could not save the GIF)"
+            g.status = "Your yeti loves you!"
     elif key == "s":
         g.sleeping = not g.sleeping
         if g.sleeping:
@@ -985,20 +1014,13 @@ def handle_key(g, key, now):
     elif key == "x":
         g.settings_open = not g.settings_open
         g.status = "Settings opened." if g.settings_open else "Settings closed."
-    elif key == "g":
+    elif key == "g" and g.settings_open:
+        pose = current_pose(g, now)
+        title, color = POSE_LABELS[pose]
+        name = f"yeti_{pose}.gif"
         try:
-            if g.hunger >= 75:
-                save_gif(g, "sad", PET_SAD_FRAMES, "yeti_sad.gif", "FEED ME PLEASE!",
-                         (255, 100, 100), "tears")
-                g.status = "Saved crying animation!"
-            elif g.hunger >= 40:
-                save_gif(g, "hungry", PET_NEUTRAL, "yeti_hungry.gif", "GETTING HUNGRY...",
-                         (255, 220, 100))
-                g.status = "Saved hungry state!"
-            else:
-                save_gif(g, "happy", PET_HAPPY, "yeti_happy.gif",
-                         "HAPPY PET!", (120, 255, 160))
-                g.status = "Saved happy state!"
+            create_yeti_gif(g.yeti_frames, pose, name, title, color)
+            g.status = f"Saved '{name}'!"
         except Exception:
             g.status = "Could not save the GIF."
 
@@ -1066,6 +1088,9 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--preview" in sys.argv:
+        print("Saved", make_preview(make_baby_yeti_frames()))
+        sys.exit()
     try:
         main()
     except KeyboardInterrupt:
