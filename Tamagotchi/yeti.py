@@ -973,9 +973,9 @@ def handle_key(g, key, now):
             g.pet_anim_end = now + 2.5
             g.action, g.action_end = "pet", now + 2.5
             try:
-                save_gif(g, "love", PET_LOVE_FRAMES, "pet_love.gif", "TAMAGOTCHI LOVE!",
+                save_gif(g, "love", PET_LOVE_FRAMES, "yeti_love.gif", "TAMAGOTCHI LOVE!",
                          (120, 255, 160), "hearts")
-                g.status = "Purr! Saved animated 'pet_love.gif'!"
+                g.status = "Purr! Saved animated 'yeti_love.gif'!"
             except Exception:
                 g.status = "Purr! (could not save the GIF)"
     elif key == "s":
@@ -992,15 +992,15 @@ def handle_key(g, key, now):
     elif key == "g":
         try:
             if g.hunger >= 75:
-                save_gif(g, "sad", PET_SAD_FRAMES, "pet_sad.gif", "FEED ME PLEASE!",
+                save_gif(g, "sad", PET_SAD_FRAMES, "yeti_sad.gif", "FEED ME PLEASE!",
                          (255, 100, 100), "tears")
                 g.status = "Saved crying animation!"
             elif g.hunger >= 40:
-                save_gif(g, "hungry", PET_NEUTRAL, "pet_hungry.gif", "GETTING HUNGRY...",
+                save_gif(g, "hungry", PET_NEUTRAL, "yeti_hungry.gif", "GETTING HUNGRY...",
                          (255, 220, 100))
                 g.status = "Saved hungry state!"
             else:
-                save_gif(g, "happy", PET_HAPPY, "pet_happy.gif",
+                save_gif(g, "happy", PET_HAPPY, "yeti_happy.gif",
                          "HAPPY PET!", (120, 255, 160))
                 g.status = "Saved happy state!"
         except Exception:
