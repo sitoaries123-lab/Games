@@ -8,7 +8,7 @@ import math
 
 # ==========================================
 # THE LOST DUNGEON - TERMINAL ADVENTURE GAME
-#       Enhanced Edition with Animations
+#       Enhanced Edition with Animations & Egg Prizes
 # ==========================================
 
 # Enable ANSI on Windows
@@ -17,6 +17,7 @@ os.system("")
 GAME_DIR = os.path.dirname(os.path.abspath(__file__))
 IMAGE_FOLDER = os.path.join(GAME_DIR, "assets")
 SAVE_FILE = os.path.join(GAME_DIR, "dungeon_save.json")
+TAMAGOTCHI_FOLDER = os.path.join(GAME_DIR, "Tamagotchi")
 
 # ==========================================
 # ANSI HELPERS
@@ -54,27 +55,24 @@ def flush():
 
 
 # ==========================================
-# IMAGE RENDERING (with caching + RGB storage for effects)
+# IMAGE RENDERING & GIF PLAYER
 # ==========================================
 _ANSI_CACHE = {}
 _RGB_CACHE = {}
 
 
-def _render_to_rgb(filename, width):
-    """Load image, resize, return (w, h, pixel grid of RGB tuples)."""
-    path = os.path.join(IMAGE_FOLDER, filename)
-    if not os.path.exists(path):
+def _render_to_rgb(image_obj, width):
+    try:
+        img = image_obj.convert("RGB")
+        new_height = max(1, int(img.height / img.width * width))
+        img = img.resize((width, new_height))
+        pixels = img.load()
+        return [[pixels[x, y] for x in range(width)] for y in range(new_height)]
+    except Exception:
         return None
-    img = Image.open(path).convert("RGB")
-    new_height = max(1, int(img.height / img.width * width))
-    img = img.resize((width, new_height))
-    pixels = img.load()
-    grid = [[pixels[x, y] for x in range(width)] for y in range(new_height)]
-    return grid
 
 
 def _rgb_to_ansi(grid, brightness=1.0):
-    """Convert RGB grid to ANSI string. brightness 0.0–1.0 fades to black."""
     lines = []
     h = len(grid)
     w = len(grid[0]) if h else 0
@@ -96,20 +94,48 @@ def get_sprite(filename, width=50):
     key = (filename, width)
     if key in _ANSI_CACHE:
         return _ANSI_CACHE[key], _RGB_CACHE[key]
-    grid = _render_to_rgb(filename, width)
-    if grid is None:
+    
+    path = os.path.join(IMAGE_FOLDER, filename)
+    if not os.path.exists(path):
         msg = [f"[Image not found: {filename}]"]
         _ANSI_CACHE[key] = msg
         _RGB_CACHE[key] = None
         return msg, None
-    lines = _rgb_to_ansi(grid)
-    _ANSI_CACHE[key] = lines
-    _RGB_CACHE[key] = grid
-    return lines, grid
+    try:
+        img = Image.open(path)
+        grid = _render_to_rgb(img, width)
+        lines = _rgb_to_ansi(grid)
+        _ANSI_CACHE[key] = lines
+        _RGB_CACHE[key] = grid
+        return lines, grid
+    except Exception:
+        return [f"[Error loading {filename}]"], None
+
+
+def play_gif(gif_path, width, row, col, loops=2):
+    full_path = os.path.join(TAMAGOTCHI_FOLDER, gif_path)
+    if not os.path.exists(full_path):
+        return False
+
+    try:
+        img = Image.open(full_path)
+        for _ in range(loops):
+            for frame in ImageSequence.Iterator(img):
+                grid = _render_to_rgb(frame, width)
+                if not grid: continue
+                ansi_lines = _rgb_to_ansi(grid)
+                for i, line in enumerate(ansi_lines):
+                    goto(row + i, col)
+                    sys.stdout.write(line)
+                flush()
+                duration = frame.info.get('duration', 100) / 1000.0
+                time.sleep(duration)
+        return True
+    except Exception:
+        return False
 
 
 def show_image(filename, width=50):
-    """Display image (your original function, cached)."""
     lines, _ = get_sprite(filename, width)
     print()
     for line in lines:
@@ -118,7 +144,6 @@ def show_image(filename, width=50):
 
 
 def draw_sprite_at(lines, row, col=1, x_offset=0, y_offset=0):
-    """Draw sprite at a specific screen location, optional bob offset."""
     for i, line in enumerate(lines):
         goto(row + i + y_offset, col + x_offset)
         sys.stdout.write(line)
@@ -139,6 +164,7 @@ SCENE_IMAGES = {
     "boss": "boss.png",
     "victory": "victory.png",
     "game_over": "game_over.png",
+    "egg": "egg.png"
 }
 
 
@@ -151,9 +177,7 @@ def show_scene(scene_name, width=50):
 # ==========================================
 # ANIMATIONS
 # ==========================================
-
 def slow_print(text, delay=0.02):
-    """Typewriter with skip-on-keypress."""
     try:
         import msvcrt
         for i, char in enumerate(text):
@@ -167,7 +191,6 @@ def slow_print(text, delay=0.02):
             time.sleep(delay)
         sys.stdout.write("\n")
     except ImportError:
-        # Linux/macOS fallback: plain typewriter
         for char in text:
             sys.stdout.write(char)
             flush()
@@ -180,7 +203,6 @@ def line():
 
 
 def press_any_key(prompt="\n[Press any key to continue]"):
-    """Single keypress, no Enter needed."""
     print(prompt, end="", flush=True)
     try:
         import readchar
@@ -188,19 +210,6 @@ def press_any_key(prompt="\n[Press any key to continue]"):
     except ImportError:
         input()
     print()
-
-
-def loading_dots(text, duration=1.5):
-    frames = [".  ", ".. ", "..."]
-    end = time.time() + duration
-    i = 0
-    while time.time() < end:
-        sys.stdout.write(f"\r{text}{frames[i % 3]}")
-        flush()
-        i += 1
-        time.sleep(0.25)
-    sys.stdout.write("\r" + " " * (len(text) + 4) + "\r")
-    flush()
 
 
 def torch_flicker(text, cycles=8):
@@ -215,12 +224,11 @@ def torch_flicker(text, cycles=8):
 
 
 def screen_shake(rows_back=2, intensity=3, delay=0.04):
-    """Shift the last few printed rows left/right rapidly for impact feel."""
     for _ in range(intensity):
-        sys.stdout.write(f"\033[{rows_back}A\033[2C")  # up + right
+        sys.stdout.write(f"\033[{rows_back}A\033[2C")
         flush()
         time.sleep(delay)
-        sys.stdout.write(f"\033[2D")                    # back left
+        sys.stdout.write(f"\033[2D")
         flush()
         time.sleep(delay)
 
@@ -233,7 +241,6 @@ def red_flash():
 
 
 def animate_hp_bar(old, new, max_hp, width=20, delay=0.02):
-    """Animate HP bar from old to new. Prints on current line, newline at end."""
     if old == new:
         _draw_hp_line(new, max_hp, width)
         print()
@@ -270,7 +277,6 @@ def floating_damage(dmg, crit=False):
 
 
 def idle_bob(sprite_lines, row, col=1, cycles=2):
-    """Bob a sprite up and down to make it feel alive."""
     for _ in range(cycles):
         draw_sprite_at(sprite_lines, row, col, y_offset=0)
         time.sleep(0.15)
@@ -280,16 +286,11 @@ def idle_bob(sprite_lines, row, col=1, cycles=2):
 
 
 def dissolve_sprite(sprite_lines, rgb_grid, row, col=1, steps=12):
-    """Fade + scatter the sprite into nothing."""
     if rgb_grid is None:
-        for line_ in sprite_lines:
-            goto(row)
-            sys.stdout.write(line_)
         return
     for step in range(steps, -1, -1):
         brightness = step / steps
         faded = _rgb_to_ansi(rgb_grid, brightness)
-        # scatter: randomly drop some rows on later frames
         for i, line_ in enumerate(faded):
             if brightness < 0.4 and random.random() < (0.4 - brightness):
                 line_ = " " * len(line_)
@@ -312,11 +313,10 @@ def fade_to_black(rgb_grid, row, col=1, steps=10):
 
 
 def flash_sprite(sprite_lines, rgb_grid, row, col=1, flashes=2):
-    """Invert/flash the sprite briefly."""
     for _ in range(flashes):
         for i, line_ in enumerate(sprite_lines):
             goto(row + i, col)
-            sys.stdout.write("\033[7m" + line_ + RESET)  # reverse video
+            sys.stdout.write("\033[7m" + line_ + RESET)
         flush()
         time.sleep(0.08)
         draw_sprite_at(sprite_lines, row, col)
@@ -335,6 +335,7 @@ def new_player():
         "potions": 3,
         "gold": 0,
         "floor": 1,
+        "difficulty": "easy"
     }
 
 
@@ -353,7 +354,6 @@ BOSS = {
     "attack": 25,
     "gold": 150,
 }
-
 
 # ==========================================
 # SAVE / LOAD
@@ -386,7 +386,7 @@ def has_save():
 # ==========================================
 def show_status(animate=False):
     line()
-    print(f" HERO: {player['name']}")
+    print(f" HERO: {player['name']}  [{player.get('difficulty', 'easy').upper()}]")
     if animate:
         sys.stdout.write(f" ")
         animate_hp_bar(0, player["hp"], player["max_hp"])
@@ -428,7 +428,14 @@ def enemy_attack(enemy):
 
 
 def battle(enemy):
-    """Returns True if player won, False if player fled/died."""
+    diff = player.get("difficulty", "easy").lower()
+    if diff == "easy":
+        enemy["hp"] = int(enemy["hp"] * 0.65)
+        enemy["attack"] = int(enemy["attack"] * 0.65)
+    elif diff == "hard":
+        enemy["hp"] = int(enemy["hp"] * 1.35)
+        enemy["attack"] = int(enemy["attack"] * 1.35)
+        
     clear()
     print(f"\nA wild {enemy['name']} appears!\n")
     scene_key = "boss" if enemy["name"] == BOSS["name"] else enemy["name"]
@@ -442,7 +449,6 @@ def battle(enemy):
     defending = False
 
     while enemy["hp"] > 0 and player["hp"] > 0:
-        # Redraw enemy sprite occasionally (bob idle)
         if random.random() < 0.3:
             idle_bob(sprite_lines, sprite_row, cycles=1)
 
@@ -511,7 +517,6 @@ def battle(enemy):
             print("\nInvalid choice!")
             continue
 
-        # Enemy turn
         if enemy["hp"] > 0 and player["hp"] > 0:
             if defending:
                 old_hp = player["hp"]
@@ -527,6 +532,65 @@ def battle(enemy):
 
     return player["hp"] > 0
 
+# ==========================================
+# EGG HATCHING & TAMAGOTCHI
+# ==========================================
+def egg_hatching_sequence():
+    chances = 3
+    while chances > 0:
+        clear()
+        lines, _ = get_sprite(SCENE_IMAGES.get("egg", ""), 40)
+        if lines and not lines[0].startswith("["):
+            draw_sprite_at(lines, 2, 10)
+        else:
+            print("       .-\"\"\"-.\n      /       \\\n     |         |\n      \\       /\n       '-...-'")
+
+        print(f"\n\n      Hatch Attempts Remaining: {chances}/3\n")
+        print("      [1] Try to Hatch")
+        print("      [2] Leave it for now\n")
+        
+        choice = input("      Choose: ").strip()
+        
+        if choice == "1":
+            print("\n      You tap the egg...")
+            time.sleep(1)
+            if random.random() < 0.5: # 50% success rate
+                print("      CRACK!\n      The egg hatches successfully!")
+                time.sleep(1.5)
+                return True
+            else:
+                chances -= 1
+                print("      ...Nothing happens. A small crack appears.")
+                time.sleep(1.5)
+                if chances == 0:
+                    clear()
+                    print("\n\n      *CRASH*")
+                    print("      The egg shatters into a thousand pieces...")
+                    print("      You will have to fight the Demon Lord again.")
+                    press_any_key()
+                    return False
+        elif choice == "2":
+            return False
+    return False
+
+def launch_tamagotchi(pet_type):
+    try:
+        if pet_type == "dragon":
+            from Tamagotchi.dragon import dragon as pet_game
+        elif pet_type == "whale":
+            from Tamagotchi.whale import whale as pet_game
+        elif pet_type == "yeti":
+            from Tamagotchi.yeti import yeti as pet_game
+        else:
+            return
+            
+        print(f"\nLoading {pet_type.capitalize()} minigame...")
+        time.sleep(1)
+        pet_game.main()
+    except ImportError as e:
+        print(f"\nError loading {pet_type} minigame: {e}")
+        press_any_key()
+
 
 # ==========================================
 # TREASURE
@@ -535,7 +599,6 @@ def treasure_room():
     sprite_lines, rgb_grid = get_sprite(SCENE_IMAGES["treasure"], 45)
     clear()
     draw_sprite_at(sprite_lines, 2)
-    # sparkle
     for _ in range(6):
         x = random.randint(1, 45)
         goto(2, x)
@@ -550,7 +613,6 @@ def treasure_room():
     if random.random() < 0.5:
         player["potions"] += 1
         print("You also found a health potion!")
-
 
 # ==========================================
 # DUNGEON EXPLORATION
@@ -642,6 +704,31 @@ def explore():
     You are now a legendary hero!
 """)
             print(f"Final Gold: {player['gold']}")
+            time.sleep(2)
+            
+            print("\nThe Demon Lord drops a glowing, mysterious egg...")
+            press_any_key("\n[Press any key to claim your prize]")
+            
+            hatched = egg_hatching_sequence()
+            if hatched:
+                print("\nThe egg begins to glow brightly...")
+                time.sleep(1.5)
+                
+                # RARITY ROLLS
+                roll = random.random()
+                if roll < 0.15:
+                    pet_type = "dragon"
+                    print("\n🎉 MYTHIC EGG HATCHED! 🎉\nA BABY DRAGON emerges!")
+                elif roll < 0.45:
+                    pet_type = "whale"
+                    print("\n✨ EPIC EGG HATCHED! ✨\nA BABY WHALE emerges!")
+                else:
+                    pet_type = "yeti"
+                    print("\n🌟 RARE EGG HATCHED! 🌟\nA BABY YETI emerges!")
+                
+                time.sleep(2)
+                launch_tamagotchi(pet_type)
+            
             outcome = "win"
             if os.path.exists(SAVE_FILE):
                 os.remove(SAVE_FILE)
@@ -677,12 +764,14 @@ def explore():
     return outcome
 
 
-def play(hero_name="Adventurer"):
-    """Run the castle/dungeon segment inside the main Ronoa game."""
+def play(hero_name="Adventurer", difficulty="easy"):
     global player
     if player.get("name") != hero_name or player.get("hp", 0) <= 0:
         player = new_player()
         player["name"] = hero_name or "Adventurer"
+        
+    player["difficulty"] = difficulty.lower()
+    
     hide_cursor()
     try:
         return explore()
@@ -716,7 +805,7 @@ def main():
                 name = input("Enter your hero name: ").strip()
                 player["name"] = name if name else "Adventurer"
                 print(f"\nWelcome, {player['name']}!")
-                slow_print("Your adventure begins...")
+                slow_print(f"Your {player['difficulty'].upper()} adventure begins...")
                 time.sleep(0.8)
                 explore()
                 press_any_key()
@@ -741,6 +830,7 @@ def main():
     - Defend to halve the next incoming hit.
     - Survive five floors.
     - Defeat the Demon Lord to save Ronoa!
+    - Hatch the Demon Lord's egg to get a pet!
 
     Controls: number keys + Enter. Typewriter text
     can be skipped by pressing any key.
@@ -764,4 +854,4 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         show_cursor()
         print("\n\nGoodbye, adventurer!")
-        print("\nThanks for playing THE LOST DUNGEON!")
+    print("\nThanks for playing THE LOST DUNGEON!") 

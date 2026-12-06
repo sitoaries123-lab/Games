@@ -141,7 +141,10 @@ def main_game(state):
             if not (state["spirit_army_cleared"] and state["goblin_army_cleared"]):
                 _message("The northern road is sealed. Defeat both the spirits and the goblin army first.")
                 continue
-            result = DungeonGame.play(state["name"])
+                
+            # Diretso na agad sa Easy difficulty
+            result = DungeonGame.play(state["name"], difficulty="easy")
+            
             if result == "win":
                 story.egg_and_ending(state["name"])
                 state["completed"] = True
