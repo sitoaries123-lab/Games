@@ -1,0 +1,74 @@
+# One in a Krillion question bank
+
+# Format: Q: prompt, followed by score|display answer|accepted aliases.
+# Separate aliases with semicolons. Scores range from 1 (common) to 5 (niche).
+
+Q: Name a healing item from an RPG.
+1|Potion|potion; health potion; healing potion
+2|Hi-Potion|hi potion; hipotion; super potion
+3|Elixir|elixir
+4|Estus Flask|estus flask; estus
+5|Bitterblack Isle's Spring Water|spring water; bitterblack spring water; bitterblack isle spring water
+
+Q: Name a companion or party member from a role-playing game.
+1|Cloud|cloud; cloud strife
+2|Aerith|aerith; aeris
+3|Vivi|vivi; vivi ornitier
+4|Kimahri|kimahri; kimahri ronso
+5|Balthier|balthier; balthier bunansa
+
+Q: Name a boss from a dungeon crawler or action RPG.
+1|The Ender Dragon|ender dragon
+2|The Lich|the lich; lich
+3|Ornstein and Smough|ornstein and smough; ornstein; smough
+4|The Nameless King|nameless king; the nameless king
+5|The Dancer of the Boreal Valley|dancer; dancer of the boreal valley; the dancer of the boreal valley
+
+Q: Name a weapon from a fantasy RPG.
+1|Iron Sword|iron sword
+2|Buster Sword|buster sword
+3|Moonlight Greatsword|moonlight greatsword; moonlight sword
+4|Fume Ultra Greatsword|fume ultra greatsword; fume ug; fume sword
+5|Abyssal Greatsword|abyssal greatsword; abyssal gs
+
+Q: Name a town or hub from an RPG.
+1|Riften|riften
+2|Whiterun|whiterun
+3|Majula|majula
+4|The Nexus|the nexus; nexus
+5|Heide's Tower of Flame|heides tower of flame; tower of flame; heide's tower of flame
+
+Q: Name a class or job from a role-playing game.
+1|Warrior|warrior
+2|Paladin|paladin
+3|Red Mage|red mage
+4|Geomancer|geomancer
+5|Blue Mage|blue mage
+
+Q: Name a monster you might meet in a dungeon.
+1|Skeleton|skeleton
+2|Mimic|mimic
+3|Gelatinous Cube|gelatinous cube
+4|Mind Flayer|mind flayer; illithid
+5|Cave Flan|cave flan
+
+Q: Name a spell from a popular RPG.
+1|Fireball|fireball
+2|Cure|cure
+3|Ultima|ultima
+4|Comet|comet
+5|Flare|flare
+
+Q: Name a dungeon crawler or RPG video game.
+1|Skyrim|skyrim; the elder scrolls v skyrim
+2|Diablo|diablo
+3|Dark Souls|dark souls; dark souls 1
+4|Etrian Odyssey|etrian odyssey
+5|Labyrinth of Refrain: Coven of Dusk|labyrinth of refrain; refrain coven of dusk
+
+Q: Name a status effect in a role-playing game.
+1|Poison|poison
+2|Sleep|sleep
+3|Petrify|petrify; petrification
+4|Doom|doom
+5|Frog|frog; toad
