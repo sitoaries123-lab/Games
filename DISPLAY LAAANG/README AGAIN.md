@@ -1,0 +1,1 @@
+wag niyo i delete okay? ginawa ko yan para magkaroon ng depth yung interactive BOOTH naten, i aint stupid aight, tyaka yung bat file na gagawen ko para po mag run yung tamagotchi games, ket wala sa desktop, kahit yung tamagotchi files is nasa download lang tas yung bat file nasa desktop, pwede siya i open gamit yung bat file
