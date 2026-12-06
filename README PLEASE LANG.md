@@ -8,3 +8,6 @@ yung BOOTH NATIN. wag niyo po i delete please lang.
 note lang guys, di ako nag diditch ng assignments just cuz,
 di lang talaga ako nag open ngayon kasi linggo or i guess im just taking a break
 marami po kasi ako ginawang updating sa tamagotchi games, at gumagawa po ako ng assignments.
+
+
+tyaka guys hindi pa tapos yan, meron pa yang kasunod so PLEASE lang, wag niyong i delete
